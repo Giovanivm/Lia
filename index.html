@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lia, versão de teste</title>
+<meta name="claude:search" content="Assistente pessoal por voz em português, em versão de teste com dados inventados. A pessoa fala ou digita para marcar compromissos, criar lembretes, acompanhar tarefas, metas e contas, e liga um modo consulta que esconde tudo. Visual cor de goiaba, com uma goiaba cortada que pulsa quando a assistente fala.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f4,#2a0b17);--ink:light-dark(#3b0d1e,#ffe9ed);--mute:light-dark(#7d4456,#e0a9b7);--card:light-dark(#ffffff,#3d1322);--line:light-dark(#f3cfd6,#5e2438);--hero:light-dark(#b81f4c,#7d1536);--leaf:light-dark(#1f6b3f,#8fd6a3);--onleaf:light-dark(#ffffff,#0f2e1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.say{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button{cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{background:var(--hero);color:#fff}
+#hero .in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center}
+#fruta{width:100%;display:block;overflow:visible}
+#polpa{transform-origin:150px 150px}
+.fala #polpa{animation:p .55s ease-in-out infinite alternate}.ouve #polpa{animation:p 1.1s ease-in-out infinite alternate}
+@keyframes p{to{transform:scale(1.07)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:24px}.say{font-size:clamp(26px,3.6vw,42px);font-weight:700;min-height:2.2em}
+#eu{color:#ffd9e1;min-height:1.5em;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#mic{background:#fff;color:#9c163d;border:0;font-size:19px;min-height:56px;padding:0 26px}
+#hero .g{background:transparent;color:#fff;border-color:#ffffff80}
+#frm{flex:1 1 280px;display:flex;gap:8px}#frm input{flex:1;background:#fff;color:#3b0d1e;border:0;min-height:56px}
+#frm button{background:#ffd9e1;color:#7d1536;border:0}#hero :focus-visible{outline-color:#fff}#chips{margin-top:12px}#chips .sim{background:#d5f2c4;color:#143d22;border:0}
+#diag{background:#fff;color:#3b0d1e;border-radius:14px;padding:12px 16px;margin-bottom:14px}#diag p{margin:4px 0}
+#tr{font-size:14px;color:#ffd9e1;margin:10px 0 0;min-height:1.4em}
+#aviso{font-size:15px;margin:12px 0 0;color:#ffd9e1}
+@media(max-width:640px){#hero .in{grid-template-columns:1fr}#fruta{width:130px;margin:auto}.say{min-height:0}}
+</style>
+<main id="app">
+<section id="hero" class="band"><div class="in">
+<svg id="fruta" viewBox="0 0 300 300" role="img" aria-label="Lia, uma goiaba cortada ao meio">
+<path d="M150 22C190-8 232 2 246 14 226 40 188 46 150 34Z" fill="#4fa35f"/><path d="M150 32C186 24 216 16 246 14" stroke="#2f7a42" stroke-width="3" fill="none"/>
+<circle cx="150" cy="158" r="132" fill="#86bf5a"/><circle cx="150" cy="158" r="122" fill="#f7e3cf"/>
+<g id="polpa"><circle cx="150" cy="158" r="110" fill="#ff8a94"/><circle cx="150" cy="158" r="74" fill="#f2566f"/><g id="sem" fill="#ffe7b8"></g></g></svg>
+<div><div class="top"><h1>Lia</h1><div class="row"><button class="g" id="ts">Testar som</button><button class="g" id="som" aria-pressed="true">Voz ligada</button><button class="g" id="mc">Modo consulta</button></div></div>
+<div id="diag" hidden aria-live="polite"></div><p class="say" id="say" aria-live="polite">Bom diaaa, minha linda!</p><p id="eu"></p>
+<div class="row"><button id="mic">Começar</button><form id="frm"><input id="txt" aria-label="Escreva para a Lia" placeholder="Ou escreva aqui" autocomplete="off"><button aria-label="Enviar">Enviar</button></form></div>
+<div class="row" id="chips"></div><p id="aviso" hidden></p><p id="tr"></p></div>
+</div></section>
+<style>
+#ora{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+#gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.c{background:var(--card);border-radius:18px;padding:18px 20px}
+.c h2{font-size:25px;margin-bottom:8px}
+.l{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-height:50px}.l>.n{flex:1;overflow-wrap:anywhere}
+.l small{display:block;color:var(--mute);font-size:14px}.l b{white-space:nowrap}
+.l input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--leaf);flex:none}
+.ok .n{text-decoration:line-through;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);width:44px;padding:0;flex:none}
+.bar{height:12px;border-radius:6px;background:var(--line);margin:5px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf)}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.add input{flex:1 1 130px}.add button{background:var(--leaf);color:var(--onleaf);border:0}
+.vz{color:var(--mute);margin:6px 0}
+footer{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px;color:var(--mute);font-size:15px}
+</style>
+<section class="band"><div class="in">
+<div id="ora"><span id="orat"></span><span class="row" id="orab"></span></div>
+<div id="gr">
+<div class="c"><h2>Agenda</h2><div id="ag"></div></div>
+<div class="c"><h2>Casa</h2><div id="casa"></div></div>
+<div class="c"><h2>Trabalho</h2><div id="trabalho"></div>
+<form class="add" id="ft"><input id="nt" aria-label="Nova tarefa" placeholder="Nova tarefa"><select id="na" aria-label="Lista da tarefa"><option value="casa">Casa</option><option value="trabalho">Trabalho</option></select><button>Adicionar</button></form></div>
+<div class="c"><h2>Metas</h2><div id="me"></div><form class="add" id="fm"><input id="nm" aria-label="Nova meta" placeholder="Nova meta"><input id="nq" type="number" min="1" max="9999" aria-label="Quantidade da meta" placeholder="Quantos?"><button>Criar</button></form></div>
+<div class="c"><h2>Contas</h2><div id="co"></div></div>
+</div>
+<footer><span>Versão de teste, com dados inventados. Fica salvo só neste aparelho.</span><button id="undo">Desfazer</button><button id="zero">Recomeçar o teste</button><label>Voz: <select id="voz"></select></label><button id="au"></button><button id="tv">Testar a voz</button></footer>
+</div></section></main>
+<style>#cons{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:8px;background:var(--hero);color:#fff}#cons h1{font-size:clamp(34px,6vw,64px)}#cons p{font-size:22px;margin:0 0 40px}#cons button{background:transparent;color:#fff;border-color:#ffffff80}</style>
+<section id="cons" hidden><h1>Rosângela Magalhães</h1><p>Nutricionista</p><button id="fim">Terminei</button></section>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='lia-teste-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>[...s.normalize('NFC').toLowerCase()].map(c=>c.normalize('NFD')[0]).join('');
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dia=(n,b=new Date())=>new Date(b.getFullYear(),b.getMonth(),b.getDate()+n),hoje=()=>iso(new Date()),agora=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const de=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const hr=m=>p2(m/60|0)+':'+p2(m%60);
+const falaH=m=>{const h=m/60|0,x=m%60;return h===12&&!x?'ao meio-dia':(h===1||h===0?(h?'à uma':'à meia-noite'):'às '+h)+(x?' e '+x:'')};
+const falaD=s=>{const h=hoje(),d=de(s);return s===h?'hoje':s===iso(dia(1))?'amanhã, dia '+d.getDate():SEM[d.getDay()]+', dia '+d.getDate()+(d.getMonth()!==new Date().getMonth()?' de '+MES[d.getMonth()]:'')};
+const curto=s=>s===hoje()?'Hoje':s===iso(dia(1))?'Amanhã':SEM[de(s).getDay()].slice(0,3)+' '+p2(de(s).getDate())+'/'+p2(de(s).getMonth()+1);
+let seq=Date.now();const id=()=>'i'+(seq++);
+const novo=()=>{let u=dia(1);while(u.getDay()%6===0)u=dia(1,u);const d=iso(u);return{
+ag:[{id:id(),nome:'Marina Souza',d,m:540,k:'consulta'},{id:id(),nome:'Ana Prado',d,m:660,k:'consulta'},{id:id(),nome:'Salão',d,m:960,k:'pessoal'}],
+ta:[{id:id(),t:'Tirar o frango do freezer',a:'casa',ok:true},{id:id(),t:'Comprar ração dos gatos',a:'casa'},{id:id(),t:'Colocar roupa para lavar',a:'casa'},{id:id(),t:'Entregar plano alimentar',a:'trabalho'},{id:id(),t:'Gravar post do Instagram',a:'trabalho'}],
+me:[{id:id(),t:'Pacientes novos',n:6,q:10},{id:id(),t:'Posts no Instagram',n:3,q:4}],
+co:[{t:'Internet',v:120,d:iso(dia(1))},{t:'Energia',v:210,d:iso(dia(6))}],gasto:2450,or:null,cons:null,fins:[],som:true,voz:''}};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!S||!Array.isArray(S.ag))S=novo();
+let hist=[],pend=null,aberto=false;
+const grava=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const muda=f=>{hist.push(JSON.stringify({ag:S.ag,ta:S.ta,me:S.me,or:S.or}));if(hist.length>30)hist.shift();f();grava();desenha()};
+
+const NW={uma:1,um:1,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12};
+const N='\\d{1,2}|'+Object.keys(NW).join('|'),PER='(?:\\s*(?:da|de)\\s+(manha|tarde|noite|madrugada))?';
+const R1=new RegExp('\\b(?:(?:para|pra)\\s+)?(?:as|pelas|pras|a(?=\\s+uma\\b))\\s+('+N+')\\b\\s*(?::|h(?:oras?|rs?)?\\b)?\\s*(?:e\\s+)?(\\d{2}|meia|quinze|trinta)?\\b(?:\\s*horas?)?'+PER);
+const R2=new RegExp('\\b(\\d{1,2})\\s*(?::|h(?:oras?|rs?)?)\\s*(\\d{2})?\\b'+PER);
+const tira=(o,n,m)=>{const b=' '.repeat(m[0].length);return[o.slice(0,m.index)+b+o.slice(m.index+m[0].length),n.slice(0,m.index)+b+n.slice(m.index+m[0].length)]};
+function quando(o){
+ o=o.normalize('NFC');let n=norm(o),d=null,m=null,vago=false,x;
+ const usa=r=>{const y=n.match(r);if(y)[o,n]=tira(o,n,y);return y};
+ if(x=usa(/\b(?:ao\s+)?meio[- ]dia( e meia)?\b/))m=720+(x[1]?30:0);
+ else if(x=usa(/\b(?:a\s+)?meia[- ]noite\b/))m=0;
+ else{const s=n.replace(/(\d{1,2})h(\d{2})/g,'$1:$2');
+  x=n.match(new RegExp(R1.source.replace('h(?:oras?|rs?)?\\b','h(?:oras?|rs?)?')))||n.match(R2);
+  if(x){let h=NW[x[1]]??+x[1],i=x[2]?({meia:30,trinta:30,quinze:15}[x[2]]??+x[2]):0;
+   if(h<24&&i<60){[o,n]=tira(o,n,x);if(/tarde|noite/.test(x[3]||'')&&h<12)h+=12;else if(!x[3]&&h>0&&h<12)vago=true;m=h*60+i}}}
+ const H=dia(0);
+ if(x=usa(/\b(?:no\s+|para\s+o\s+|pro\s+)?dia\s+(\d{1,2})(?:\s+de\s+([a-z]+))?/)){const q=+x[1],k=x[2]?MES.map(norm).indexOf(x[2]):-1;
+  if(k>=0){let t=new Date(H.getFullYear(),k,q);if(t<H)t=new Date(H.getFullYear()+1,k,q);if(t.getDate()===q)d=iso(t)}
+  else for(let i=0;i<3&&q>0;i++){const t=new Date(H.getFullYear(),H.getMonth()+i,q);if(t>=H&&t.getDate()===q){d=iso(t);break}}}
+ else if(x=usa(/\b(?:dia\s+)?(\d{1,2})\/(\d{1,2})\b/)){let t=new Date(H.getFullYear(),x[2]-1,+x[1]);if(t<H)t=new Date(H.getFullYear()+1,x[2]-1,+x[1]);if(t.getDate()===+x[1]&&t.getMonth()===x[2]-1)d=iso(t)}
+ if(x=usa(/\b(?:para\s+|pra\s+)?depois de amanha\b/))d??=iso(dia(2));
+ else if(x=usa(/\b(?:para\s+|pra\s+)?amanha\b/))d??=iso(dia(1));
+ else if(x=usa(/\b(?:para\s+|pra\s+)?hoje\b/))d??=hoje();
+ if(x=usa(/\b(?:(?:n[ao]|pr[ao]|para(?:\s+[ao])?)\s+)?(?:proxim[ao]\s+)?(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:[- ]feira)?\b/)){const w=SEM.map(norm).indexOf(x[1]);d??=iso(dia((w-H.getDay()+7)%7||7))}
+ return{d,m,vago,o}}
+const limpa=s=>{s=s.replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim();let a;do{a=s;s=s.replace(/^(a|o|as|os|uma?|consulta|com|da|do|de|para|pra|que)\s+/i,'').replace(/\s+(a|o|à|às|as|na|no|para|pra|de|da|do|em)$/i,'').trim()}while(a!==s);return/^(a|o|consulta|com|de|para|pra|uma?)$/i.test(s)?'':s};
+const nomeP=s=>s.split(' ').map(w=>/^(da|de|do|dos|das|e)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1)).join(' ');
+const inic=s=>s.split(' ').filter(w=>w.length>2).map(w=>w[0].toUpperCase()+'.').slice(0,3).join(' ')||s[0];
+const PES=/dentista|medic|exame|salao|cabelo|unha|manicure|reuniao|almoco|jantar|aniversario|banco|veterinari|academia|treino|mercado/;
+const acha=(l,q,f)=>{const w=norm(q).split(/[^a-z0-9]+/).filter(x=>x.length>2);let b=null,s=0;for(const i of l){const t=norm(f(i)).split(/\s+/),k=w.filter(x=>t.includes(x)).length;if(k>s){s=k;b=i}}return b};
+const futuros=()=>S.ag.filter(a=>a.d>hoje()||a.d===hoje()&&a.m+60>agora()).sort((a,b)=>(a.d+hr(a.m)).localeCompare(b.d+hr(b.m)));
+const reais=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0});
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
+
+function pede(p){
+ pend=p;const c=p.c;
+ if(p.tipo==='ag'){
+  if(!c.nome)return'Com quem eu marco, Rô?';
+  if(!c.d)return'Que dia, minha linda?';
+  if(c.m==null)return'E que horas?';
+  if(c.d<hoje()||c.d===hoje()&&c.m<=agora()){c.d=null;c.m=null;return'Esse horário já passou, Rô. Que dia e que horas eu coloco?'}
+  const o=S.ag.find(a=>a.id!==c.id&&a.d===c.d&&Math.abs(a.m-c.m)<60);
+  return`${c.id?'Passo ':''}${c.nome}${c.id?' para':','} ${falaD(c.d)}, ${falaH(c.m)}.${o?` Mas olha, ${falaH(o.m)} você já tem ${o.nome}.`:''} Posso ${c.id?'mudar':'marcar'}${o?' mesmo assim':''}?`}
+ if(p.tipo==='ta')return`Anoto "${c.t}"${c.m!=null?` e te lembro ${falaD(c.d)}, ${falaH(c.m)}`:''}. Certo?`;
+ if(p.tipo==='del')return`Cancelo ${c.nome}, ${falaD(c.d)}, ${falaH(c.m)}?`}
+const pronto=c=>c.nome&&c.d&&c.m!=null;
+function confirma(){
+ const p=pend,c=p.c;
+ if(p.tipo==='ag'){if(!pronto(c))return pede(p);const o=S.ag.filter(a=>a.id!==c.id&&a.d===c.d).length;
+  if(S.cons||c.d===hoje()&&c.m<=agora())return pede(p);
+  muda(()=>{if(c.id){const a=S.ag.find(a=>a.id===c.id);if(a)Object.assign(a,c)}else S.ag.push({...c,id:id()})});pend=null;
+  return`Prontinho, ${c.id?'mudado':'marcado'}!`+(o?` Nesse dia você tem mais ${o===1?'um compromisso':o+' compromissos'}.`:'')}
+ if(p.tipo==='ta'){muda(()=>S.ta.push({...c,id:id()}));pend=null;return'Anotado, amiga! Deixa comigo.'}
+ if(p.tipo==='del'){muda(()=>S.ag=S.ag.filter(a=>a.id!==c.id));pend=null;return'Cancelado, Rô.'}}
+const orou=()=>{muda(()=>S.or={d:hoje(),s:'feita'});pend=null;return'Que bom, Rô! Então vamos ver o dia: '+resumo()};
+function marcaOra(q){let m=q.m;if(q.vago&&m<=agora()&&m+720>agora())m+=720;if(m<=agora()){pend={tipo:'orah'};return'Esse horário já passou hoje. Que horas eu te lembro?'}
+ muda(()=>S.or={d:hoje(),s:'depois',m});pend=null;return`Combinado, minha linda. Te lembro ${falaH(m)}.`}
+function resumo(d=hoje()){
+ const l=S.ag.filter(a=>a.d===d&&(d!==hoje()||a.m>agora())),t=S.ta.filter(t=>!t.ok).length,c=S.co.filter(c=>c.d===iso(dia(1))).map(c=>c.t);
+ return(l.length?`${d===hoje()?'ainda tem':'são'} ${l.length} na agenda`:'a agenda está livre')+`, e ${t?(t===1?'falta 1 tarefa':'faltam '+t+' tarefas'):'as tarefas estão em dia'}.`+(c.length?` Ah, ${lista(c)} vence amanhã.`:'')}
+function pensa(o){
+ o=o.trim().replace(/^(oi\s+)?lia[\s,]+/i,'');const n=norm(o),q=quando(o);
+ const nao=/^(nao|deixa|esquece|cancela$|para$)/.test(n),sim=/^(sim|isso|confirm|pode|ok|certo|claro|exato|marca$|beleza|blz)/.test(n);
+ if(pend&&['ora','orah'].includes(pend.tipo)){
+  if(/nao vou|hoje nao/.test(n)&&q.m==null){muda(()=>S.or={d:hoje(),s:'livre'});pend=null;return'Tudo bem, Rô. Estou aqui com você. Bora ver o dia?'}
+  if(!/ainda|nao/.test(n)&&/^(ja|sim|fiz|orei|feit)|ja (fiz|orei)/.test(n)&&pend.tipo==='ora'&&!/fiz .*(tarefa|plano)/.test(n))return orou();
+  if(q.m!=null&&!/marc|agend|lembr\w* de/.test(n))return marcaOra(q);
+  if(/tarde|depois|vou|ainda|nao|daqui/.test(n)){pend={tipo:'orah'};return'Combinado. Que horas você quer que eu te lembre?'}
+  pend=null}
+ else if(pend){
+  if(sim)return confirma();
+  if(nao){pend=null;return'Tá bom, deixei como estava.'}
+  if(!/^(marc|agend|remarc|desmarc|cancel|lembr|me lembr|o que|quais)/.test(n)&&(pend.tipo==='ag')){
+   const c=pend.c;let mexeu=false;if(q.d){c.d=q.d;mexeu=true}if(q.m!=null){c.m=tarde(q);mexeu=true}
+   if(!c.nome){const x=limpa(q.o);if(x){c.nome=nomeP(x);if(PES.test(norm(x)))c.k='pessoal';mexeu=true}}
+   if(mexeu)return pede(pend);return'Não peguei. '+pede(pend)}
+  pend=null}
+ if(/^(ja )?(fiz|orei).*orac|^ja orei/.test(n))return orou();
+ if(/modo consulta|entrar em consulta|comecar consulta/.test(n)){setTimeout(()=>consulta('manual'),50);return''}
+ if(/^(remarc|pass|mud|adi[ae]|transf)/.test(n)){const a=acha(futuros(),q.o,a=>a.nome);if(!a)return'Não achei esse nome na agenda, Rô. Quem é mesmo?';
+  if(!q.d&&q.m==null)return pede({tipo:'ag',c:{...a,d:null}});return pede({tipo:'ag',c:{...a,d:q.d||a.d,m:q.m!=null?tarde(q):a.m}})}
+ if(/^(cancel|desmarc)/.test(n)){const a=acha(futuros().filter(a=>!q.d||a.d===q.d),q.o,a=>a.nome);return a?pede({tipo:'del',c:a}):'Não achei esse compromisso, Rô.'}
+ if(/^agenda( de| da)?( hoje| amanha|$)|o que (eu )?tenho|que tem|meus? (compromisso|agenda|dia)|minha agenda|quais/.test(n)&&!/conta|meta|taref/.test(n)){
+  const d=q.d||hoje(),l=S.ag.filter(a=>a.d===d&&(d!==hoje()||a.m>agora())).sort((a,b)=>a.m-b.m);
+  return l.length?`${falaD(d)[0].toUpperCase()+falaD(d).slice(1)} você tem ${lista(l.map(a=>`${a.nome} ${falaH(a.m)}`))}.`:`${d===hoje()?'Hoje':'Para '+falaD(d)} não tem ${d===hoje()?'mais nada':'nada'} na agenda. Respira, minha linda!`}
+ if(/\bcontas?\b|gast(o|ei|amos)|financ|dinheiro|vence/.test(n)&&!/^(me )?lembr|^anot/.test(n))return`Esse mês já foram ${reais(S.gasto)}. Falta pagar ${lista(S.co.map(c=>`${c.t}, ${reais(c.v)}, ${falaD(c.d)}`))}.`;
+ if(/^(tchau|(era )?so isso|por enquanto e so|ate (mais|logo)|pode descansar|(muito )?obrigad|valeu)/.test(n)){fecha=true;return'Por nada, minha linda! Quando quiser, é só tocar em Falar.'}
+ let x;
+ if(/^(nova meta|meta nova|cri\w* (uma )?(nova )?meta)/.test(n)){const y=o.replace(/^.*?meta(\s+nova)?[\s:,]*/i,''),k=y.match(/\d+/);const t=limpa(y.replace(/\d+/,' '));if(!t||!k||!+k[0])return'Me diz assim, Rô: "nova meta, 10 pacientes novos".';
+  muda(()=>S.me.push({id:id(),t:t[0].toUpperCase()+t.slice(1),n:0,q:+k[0]}));return`Meta criada: ${k[0]} ${t}. Bora, amiga!`}
+ if(/^mais (um|uma)\b/.test(n)){const g=acha(S.me,n.replace(/\bnov(o|a)\b/,'novos').replace(/paciente\b/,'pacientes').replace(/post\b/,'posts'),g=>g.t);if(g){return soma(g)}}
+ if(/\bmetas?\b/.test(n))return S.me.length?lista(S.me.map(g=>`${g.t}: ${g.n} de ${g.q}`))+'.':'Você ainda não criou metas, Rô.';
+ if(/^(ja )?(fiz|conclui|terminei|feito|comprei|lavei|entreguei|gravei|tirei|coloquei)/.test(n)){const y=n.replace(/comprei/,'comprar').replace(/lavei/,'lavar').replace(/entreguei/,'entregar').replace(/gravei/,'gravar').replace(/tirei/,'tirar').replace(/coloquei/,'colocar');const t=acha(S.ta.filter(t=>!t.ok),y,t=>t.t);if(t){muda(()=>t.ok=true);return'Arrasou, amiga! Uma a menos.'}return'Qual tarefa você terminou, Rô?'}
+ if(x=n.match(/^(me )?(lembr\w*|anot\w*|adicion\w*|coloc\w*|cri\w*)( de| que| a tarefa| tarefa| uma tarefa| para mim)*\s+/)){
+  let t=limpa(q.o.slice(x[0].length));if(!t)return'O que você quer que eu lembre?';t=t[0].toUpperCase()+t.slice(1);
+  let d=q.d,m=q.m;if(m!=null){m=q.vago&&(m<420||(!d||d===hoje())&&m<=agora())?m+720:m;if(!d)d=m<=agora()?iso(dia(1)):hoje()}else if(d)m=540;
+  if(d===hoje()&&m<=agora())return'Esse horário já passou, Rô. Me fala de novo com outro horário?';
+  return pede({tipo:'ta',c:{t,a:/plano|paciente|post|instagram|relatorio|consultorio|trabalho|webdiet/.test(n)?'trabalho':'casa',d,m}})}
+ if(/\btarefas?\b|falta fazer/.test(n)){const l=S.ta.filter(t=>!t.ok).map(t=>t.t.toLowerCase());return l.length?`Falta ${lista(l)}.`:'Tudo feito, minha linda!'}
+ if(x=n.match(/^(marc\w*|agend\w*)\s*/)){const t=limpa(q.o.slice(x[0].length));return pede({tipo:'ag',c:{nome:nomeP(t),d:q.d,m:q.m!=null?tarde(q):null,k:PES.test(norm(t))?'pessoal':'consulta'}})}
+ if(/^(oi|ola|bom dia|boa tarde|boa noite|tudo bem|resumo|como (voce )?(esta|ta|vai))/.test(n)){const h=new Date().getHours(),b=h<12?'Bom diaaa':h<18?'Boa tarde':'Boa noite';
+  return b+', minha linda! '+(/tudo bem|como (voce )?(esta|ta|vai)/.test(n)?'Tudo ótimo por aqui, espero que com você também! ':'')+'Olha só: '+resumo()}
+ if(/voce e (uma )?(ia|robo|humana|pessoa|gente)/.test(n))return'Sou uma inteligência artificial, Rô, mas torcendo por você de verdade!';
+ return'Essa eu ainda não entendi. Nesta versão de teste, fala assim: "marca a Maria Silva na terça às 10".'}
+function tarde(q){return q.vago&&q.m<420?q.m+720:q.m}
+function soma(g){muda(()=>g.n++);return g.n>=g.q?`Bateu a meta de ${g.t.toLowerCase()}! Arrasou, minha linda!`:`Mais um! ${g.t}: ${g.n} de ${g.q}.`}
+
+let ttsOn=false,ttsSom=false,livre=0,parc='',tts=null,dit=null,ouvindo=false,vez=0,buf='',tm=0,rec=null,primeiraFala=false;
+const est=c=>{$('hero').className='band '+c};
+const syn=window.speechSynthesis,vozes=()=>syn?syn.getVoices().filter(v=>/^pt/i.test(v.lang)):[];
+const boa=()=>{const l=vozes().sort((a,b)=>/BR/i.test(b.lang)-/BR/i.test(a.lang));return l.find(v=>/francisca|thalita|leila|luciana|vit[oó]ria|camila|maria|let[ií]cia/i.test(v.name)&&/BR/i.test(v.lang))||l[0]};
+function opcoes(){const l=vozes(),a=l.map(v=>[v.name,v.name.replace(/^(Microsoft|Google) /,'')]);if(tts)a.unshift(['claude','Voz do Claude']);
+ $('voz').innerHTML=a.length?a.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join(''):'<option value="">Sem voz neste aparelho</option>';
+ const b=S.voz||(tts?'claude':boa()?.name||'');if(a.some(x=>x[0]===b))$('voz').value=b}
+function cala(){vez++;if(syn&&(syn.speaking||syn.pending))syn.cancel();if(ttsOn){ttsOn=false;livre=Date.now()+500;try{Promise.resolve(tts.stop()).catch(()=>{})}catch{}}est('')}
+let fala=null,ult='';
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function peloClaude(t,k){
+ if(!tts)return false;
+ for(let i=0;i<8;i++){
+  await espera(Math.max(0,livre-Date.now()));if(k!==vez)return true;
+  const t0=Date.now();ttsSom=false;ttsOn=true;
+  const fim=tts.speak(t,{language:'pt-BR'}).then(()=>'ok',e=>e?.code||'erro');
+  const mudo=tts.onState?espera(5000).then(()=>ttsSom?new Promise(()=>{}):'mudo'):new Promise(()=>{});
+  const x=await Promise.race([fim,mudo]);
+  if(k!==vez)return true;ttsOn=false;
+  if(x==='ok')return ttsSom||!tts.onState||Date.now()-t0>1000;
+  if(x==='mudo'){livre=Date.now()+500;try{Promise.resolve(tts.stop()).catch(()=>{})}catch{}return false}
+  if(!/busy|rate_limited/.test(x))return false;await espera(500)}
+ return false}
+function peloNavegador(t,k,nome){return new Promise(async ok=>{
+ if(!syn||!vozes().length)return ok(false);
+ await espera(Math.max(150,livre-Date.now()));if(k!==vez)return ok(true);
+ const u=fala=new SpeechSynthesisUtterance(t),w=vozes().find(x=>x.name===nome)||boa();u.voice=w;u.lang=w.lang;
+ let saiu=false;u.onstart=()=>saiu=true;u.onend=()=>ok(saiu);u.onerror=()=>ok(k!==vez||saiu);
+ syn.resume();syn.speak(u);
+ setTimeout(()=>{if(!saiu&&k===vez){syn.cancel();ok(false)}},3500)})}
+async function voz(t){cala();if(!t||S.cons)return;ult=t;if(!S.som){$('tr').textContent='Voz: está desligada no botão do topo.';return}if(!primeiraFala)return;const k=vez,v=$('voz').value;est('fala');
+ const p=[],nota=x=>{if(k===vez)$('tr').textContent='Voz: '+p.concat(x||[]).join('; ')+'.'};
+ const tenta=async(n,f)=>{const t0=Date.now();nota('tentando '+n);const x=await f();p.push(n+(x?' disse que falou':' não falou')+' ('+((Date.now()-t0)/1000).toFixed(1)+' s)');nota();return x};
+ const a=()=>tenta('Claude',()=>peloClaude(t,k)),b=()=>tenta('navegador',()=>peloNavegador(t,k,v));
+ const deu=v==='claude'?await a()||await b():await b()||await a();
+ if(k!==vez)return;est('');aviso(deu?'':'Não consegui falar em voz alta aqui. Confira o volume, se a aba está sem som e troque a voz no fim da página.')}
+let fecha=false;
+function diz(t,segue=true){if(!t)return;$('say').textContent=t;chips();const p=voz(t),k=vez,f=fecha;fecha=false;
+ p.then(()=>espera(350)).then(()=>{if(segue&&!f&&S.auto!==false&&aberto&&!S.cons&&!ouvindo&&k===vez)ouve(true)})}
+function recebe(t,segue=true){t=t.trim();if(!t||S.cons)return;primeiraFala=true;abre();$('eu').textContent='Você: '+t;diz(pensa(t),segue)}
+const rep=document.createElement('button');rep.className='sim';rep.textContent='Ouvir a resposta';rep.onclick=()=>{primeiraFala=true;abre();voz($('say').textContent)};
+function chips(){let l;const t=pend?.tipo;
+ if(t==='ora')l=[['Já fiz',1],['Vou fazer mais tarde']];
+ else if(t==='orah'){const h=(new Date().getHours()+1);l=[h,h+2].filter(x=>x<24).map(x=>['Às '+x+' horas']);l.push(['Hoje não'])}
+ else if(t&&(t!=='ag'||pronto(pend.c))){l=[['Confirma',1],['Não']];if(t==='ag'&&!pend.c.id)l.push([pend.c.k==='consulta'?'É compromisso pessoal':'É consulta',0,'k'])}
+ else if(t)l=[['Deixa pra lá']];
+ else l=[['O que eu tenho amanhã?'],['Marca a Maria Silva na terça às 10'],['Me lembra de comprar ração às 17h'],['Como estão as contas?']];
+ $('chips').replaceChildren(rep,...l.map(([t,s,k])=>{const b=document.createElement('button');b.textContent=t;b.className=s?'sim':'g';b.onclick=()=>{if(k){pend.c.k=pend.c.k==='consulta'?'pessoal':'consulta';chips();$('eu').textContent=pend.c.k==='consulta'?'Marcado como consulta: liga o modo consulta sozinho.':'Marcado como compromisso pessoal.'}else recebe(t)};return b}))}
+function aviso(t){$('aviso').hidden=!t;$('aviso').textContent=t||''}
+function botao(){$('mic').textContent=!aberto?'Começar':ouvindo?'Ouvindo...':'Falar'}
+function fimOuvir(){if(!ouvindo)return;ouvindo=false;clearTimeout(tm);livre=Date.now()+700;est('');botao();const t=buf+' '+parc;buf=parc='';if(t.trim())recebe(t);else if(!S.cons)$('eu').textContent=auto?'Fiquei quietinha. Toque em Falar para continuar.':'Não ouvi nada. Toque em Falar e tente de novo.'}
+function semMic(){clearTimeout(tm);ouvindo=false;buf='';est('');botao();$('eu').textContent='';if(auto){$('eu').textContent='Toque em Falar para responder.';return}aviso('O microfone não está liberado aqui. Escreva no campo ao lado, ou use o microfone do teclado do celular.')}
+const SIL=5000;
+function para(){clearTimeout(tm);if(!ouvindo)return;parando=true;$('eu').textContent+=' …';if(dit)dit.stop().then(fimOuvir,fimOuvir);else rec?.stop();setTimeout(fimOuvir,2500)}
+function arma(ms=SIL){clearTimeout(tm);tm=setTimeout(para,ms)}
+let parando=false,ini=0,auto=false;
+function ouve(a=false){
+ if(ouvindo)return para();auto=a;ini=Date.now();
+ cala();aviso('');buf=parc='';
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(dit){const p=dit.start();ouvindo=true;p.catch(semMic)}
+ else if(SR){const eu=rec=new SR();parando=false;rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;let ruim=false;
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;buf=t;$('eu').textContent='Você: '+t;arma()};
+  rec.onerror=e=>{if(/not-allowed|service|audio-capture|network/.test(e.error)){ruim=true;semMic()}};
+  rec.onend=()=>{if(ruim||!ouvindo||rec!==eu)return;if(!buf.trim()&&!parando&&Date.now()-ini<18000)return setTimeout(()=>{if(ouvindo&&rec===eu)try{eu.start()}catch{fimOuvir()}},200);fimOuvir()};ouvindo=true;try{rec.start()}catch{return semMic()}}
+ else return semMic();
+ est('ouve');botao();arma(20000);$('eu').textContent='Pode falar, Rô. Quando você parar, eu respondo.'}
+function abre(){if(aberto)return;aberto=true;botao()}
+function sauda(){const h=new Date().getHours(),o=h<12?'Bom diaaa, minha linda!':h<18?'Boa tarde, minha linda!':'Boa noite, minha linda!';
+ if(S.or?.d!==hoje()){pend={tipo:'ora'};const treino=h<12&&new Date().getDay()%6===0?' Já fez sua oração ou vai deixar para depois do treino?':' Já fez sua oração hoje ou vai fazer mais tarde?';return o+treino}
+ return o+' '+resumo()[0].toUpperCase()+resumo().slice(1)}
+
+function consulta(q){S.cons=q;pend=null;cala();if(ouvindo){ouvindo=false;buf='';clearTimeout(tm);try{dit?dit.stop().catch(()=>{}):rec?.abort()}catch{}}botao();grava();tela()}
+const tela=()=>{$('app').hidden=!!S.cons;$('cons').hidden=!S.cons};
+$('fim').onclick=()=>{const m=agora();S.ag.filter(a=>a.k==='consulta'&&a.d===hoje()&&a.m-5<=m).forEach(a=>S.fins.push(a.id));S.cons=null;$('eu').textContent='';grava();tela();desenha();primeiraFala=true;abre();if(!lembra())diz('Pronto, Rô! Consulta encerrada. Agora, '+resumo())};
+function lembra(){if(S.cons)return false;const h=hoje(),m=agora(),v=[];
+ for(const t of S.ta)if(!t.ok&&!t.av&&t.m!=null&&(t.d<h||t.d===h&&t.m<=m)){t.av=true;v.push(t.t.toLowerCase())}
+ const o=S.or?.d===h&&S.or.s==='depois'&&!S.or.av&&S.or.m<=m;if(o)S.or.av=true;
+ if(!v.length&&!o)return false;grava();desenha();
+ if(o)pend={tipo:'ora'};$('eu').textContent='';
+ diz((v.length?`Rô do céu, não esquece: ${lista(v)}. `:'')+(o?'Passando para lembrar da sua oração, no seu tempo.':''));return true}
+let diaA=hoje();
+function tique(){const h=hoje(),m=agora();
+ if(!S.cons){const a=S.ag.find(a=>a.k==='consulta'&&a.d===h&&a.m-5<=m&&m<a.m+60&&!S.fins.includes(a.id));if(a)return consulta(a.id)}
+ if(h!==diaA&&!S.cons&&!ouvindo){diaA=h;desenha();diz(sauda());return}
+ if(!ouvindo&&(!pend||pend.tipo==='ora'))lembra()}
+
+function desenha(){
+ const vz=t=>`<p class="vz">${t}</p>`,f=futuros();
+ $('ag').innerHTML=f.length?f.slice(0,8).map(a=>`<div class="l"><b>${curto(a.d)} ${hr(a.m)}</b><span class="n">${esc(a.k==='consulta'?'Consulta, '+inic(a.nome):a.nome)}</span><button class="x" data-ag="${a.id}" aria-label="Cancelar compromisso">✕</button></div>`).join(''):vz('Agenda livre. É só falar: "marca a Maria na terça às 10".');
+ for(const k of['casa','trabalho']){const l=S.ta.filter(t=>t.a===k);$(k).innerHTML=l.length?l.map(t=>`<div class="l${t.ok?' ok':''}"><input type="checkbox" id="c${t.id}" data-ta="${t.id}"${t.ok?' checked':''}><label class="n" for="c${t.id}">${esc(t.t)}${t.m!=null?`<small>${curto(t.d)}, ${hr(t.m)}</small>`:''}</label><button class="x" data-xt="${t.id}" aria-label="Apagar tarefa">✕</button></div>`).join(''):vz('Nada por aqui.')}
+ $('me').innerHTML=S.me.length?S.me.map(g=>`<div class="l"><div class="n">${esc(g.t)}<div class="bar"><i style="width:${Math.min(100,g.n/g.q*100)}%"></i></div><small>${g.n} de ${g.q}</small></div><button data-mm="${g.id}" aria-label="Somar um">+1</button><button class="x" data-xm="${g.id}" aria-label="Apagar meta">✕</button></div>`).join(''):vz('Crie a primeira meta abaixo.');
+ $('co').innerHTML=S.co.map(c=>`<div class="l"><span class="n">${esc(c.t)}<small>Vence ${curto(c.d).toLowerCase()}</small></span><b>${reais(c.v)}</b></div>`).join('')+`<div class="l"><span class="n">Gasto no mês</span><b>${reais(S.gasto)}</b></div>`;
+ const o=S.or?.d===hoje()?S.or:null;$('orat').textContent=o?.s==='feita'?'Oração do dia feita':o?.s==='depois'?'Oração do dia, lembrete às '+hr(o.m):'Oração do dia';
+ $('orab').innerHTML=o?.s==='feita'?'':'<button id="of">Já fiz</button>';if($('of'))$('of').onclick=()=>{primeiraFala=true;abre();diz(orou(),false)};
+ $('undo').disabled=!hist.length}
+$('app').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.ag)muda(()=>S.ag=S.ag.filter(a=>a.id!==d.ag));
+ if(d.xt)muda(()=>S.ta=S.ta.filter(t=>t.id!==d.xt));
+ if(d.xm)muda(()=>S.me=S.me.filter(t=>t.id!==d.xm));
+ if(d.mm){primeiraFala=true;abre();diz(soma(S.me.find(g=>g.id===d.mm)),false)}});
+$('app').addEventListener('change',e=>{const k=e.target.dataset.ta;if(k)muda(()=>{const t=S.ta.find(t=>t.id===k);t.ok=e.target.checked})});
+$('ft').onsubmit=e=>{e.preventDefault();const t=$('nt').value.trim();if(!t)return $('nt').focus();muda(()=>S.ta.push({id:id(),t,a:$('na').value}));$('nt').value=''};
+$('fm').onsubmit=e=>{e.preventDefault();const t=$('nm').value.trim(),q=Math.floor(+$('nq').value);if(!t)return $('nm').focus();if(!(q>0))return $('nq').focus();muda(()=>S.me.push({id:id(),t,n:0,q}));$('nm').value=$('nq').value=''};
+$('frm').onsubmit=e=>{e.preventDefault();const t=$('txt').value;$('txt').value='';recebe(t,false)};
+$('mic').onclick=()=>{primeiraFala=true;if(!aberto){abre();diz(sauda())}else ouve(false)};
+$('mc').onclick=()=>consulta('manual');
+const btS=()=>{$('som').textContent=S.som?'Voz ligada':'Voz desligada';$('som').setAttribute('aria-pressed',S.som)};
+$('som').onclick=()=>{S.som=!S.som;if(!S.som)cala();grava();btS()};
+$('voz').onchange=()=>{S.voz=$('voz').value;grava();primeiraFala=true;voz('Oi, Rô! Essa é a minha voz. Gostou?')};
+$('ts').onclick=async()=>{
+ primeiraFala=true;abre();if(ouvindo)return;cala();const k=vez,D=$('diag');D.hidden=false;D.replaceChildren();
+ const p=t=>{const e=document.createElement('p');e.textContent=t;D.append(e);return e};
+ $('ts').disabled=true;
+ try{
+ const a=p('1. Apito: tocando...');
+ try{const c=new AudioContext();await Promise.race([c.resume(),espera(1500)]);const o=c.createOscillator(),g=c.createGain();g.gain.value=.25;o.frequency.value=660;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1);await espera(1200);a.textContent='1. Apito: '+(c.state==='running'?'o navegador tocou':'o navegador bloqueou');c.close()}catch{a.textContent='1. Apito: falhou'}
+ const b=p('2. Voz do Claude: tentando...');const x=tts?await peloClaude('Número dois. Esta é a voz do Claude.',k):null;b.textContent='2. Voz do Claude: '+(x===null?'não disponível aqui':x?'o navegador diz que falou':'falhou');
+ await espera(400);
+ const n=vozes().length,w=boa(),c=p('3. Voz do navegador: tentando...');const y=n?await peloNavegador('Número três. Esta é a voz do navegador.',k,w.name):null;c.textContent='3. Voz do navegador: '+(y===null?'nenhuma voz em português instalada':(y?'o navegador diz que falou':'falhou')+' ('+w.name+')');
+ p(S.som?'Quais números você ouviu?':'Atenção: o botão de voz está desligado. Clique em "Voz desligada" para ligar.')
+ }finally{$('ts').disabled=false}};
+const btA=()=>$('au').textContent='Conversa automática: '+(S.auto===false?'desligada':'ligada');btA();$('au').onclick=()=>{S.auto=S.auto===false;grava();btA()};
+$('tv').onclick=()=>{primeiraFala=true;if(!S.som){S.som=true;btS()}voz('Oi, Rô! Essa é a minha voz. Gostou?')};
+$('undo').onclick=()=>{if(hist.length){Object.assign(S,JSON.parse(hist.pop()));pend=null;grava();desenha();chips()}};
+let certeza=0;$('zero').onclick=()=>{if(!certeza){certeza=setTimeout(()=>{certeza=0;$('zero').textContent='Recomeçar o teste'},4000);$('zero').textContent='Toque de novo para apagar';return}
+ clearTimeout(certeza);certeza=0;$('zero').textContent='Recomeçar o teste';cala();S=novo();hist=[];pend=null;aberto=false;grava();desenha();btS();$('eu').textContent='';$('say').textContent=sauda();chips();botao()};
+$('sem').innerHTML=Array.from({length:22},(_,i)=>{const a=i*2.4,r=18+(i%3)*19;return`<ellipse cx="${(150+Math.cos(a)*r).toFixed(1)}" cy="${(158+Math.sin(a)*r).toFixed(1)}" rx="6" ry="4" transform="rotate(${(a*57.3+20).toFixed(0)} ${(150+Math.cos(a)*r).toFixed(1)} ${(158+Math.sin(a)*r).toFixed(1)})"/>`}).join('');
+desenha();btS();botao();$('say').textContent=sauda();chips();opcoes();tela();if(syn)syn.onvoiceschanged=opcoes;
+tique();setInterval(tique,10000);
+if(window.claude?.use){
+ claude.use('tts').then(t=>{if(t){tts=t;t.onState?.(({state})=>{if(state==='speaking')ttsSom=true});opcoes()}}).catch(()=>{});
+ claude.use('dictation').then(d=>{if(!d)return;dit=d;
+    d.onPartial(({text})=>{if(ouvindo){$('eu').textContent='Você: '+buf+' '+text;parc=text;if(text.trim())arma()}});
+  d.onFinal(({text})=>{if(ouvindo){buf+=' '+text;parc='';$('eu').textContent='Você: '+buf;arma()}});
+  d.onState(({state})=>{if(state==='idle')setTimeout(fimOuvir,150)})}).catch(()=>{})}
+window.__lia={pensa,quando};
+}
+</script>
+<script type="module">const h=self.claude?.hot,I=['txt','nt','na','nm','nq'],$=i=>document.getElementById(i);h?.snapshot(()=>I.map(i=>$(i).value));h?.ready(d=>{if(Array.isArray(d))I.forEach((i,k)=>{if(d[k])$(i).value=d[k]})})</script>
+</body>
+</html>
